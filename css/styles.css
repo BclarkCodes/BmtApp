@@ -698,3 +698,9 @@ html.hc .nav__pill { background: transparent; border: 2px solid var(--primary); 
   html.js [data-reveal]:not(.is-visible) { will-change: opacity, transform; }
 }
 .hero-visual__card { padding-bottom: 2.75rem; }
+
+/* Contact links */
+.member--contact a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; display: inline-block; padding: 0.25rem 0; }
+.member--contact a:hover { color: var(--primary-hover); }
+.footer-admin a { color: var(--on-dark); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.footer-admin a:hover { color: var(--dark-accent); }
