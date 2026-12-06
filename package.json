@@ -1,0 +1,6 @@
+{
+  "name": "education-for-all-alliance",
+  "private": true,
+  "description": "HON490 capstone site: accessible adaptive-learning demo",
+  "scripts": { "test": "node --test tests/" }
+}

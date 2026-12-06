@@ -36,6 +36,9 @@
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5.5 13.5H11L10 21l7.5-10.5H12z"/></symbol>
     <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M8.5 8h7M9 12.5h1M14 12.5h1M9 16.5h1M14 16.5h1"/></symbol>
     <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 20.5h16M6 20.5v-12l6-4 6 4v12M9.5 11h5M9.5 15h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-6 2.6L4 8.5"/><path d="M4 3.5v5h5"/></symbol>
     <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4v-13l-5 4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/></symbol>
   </svg>
 
@@ -146,20 +149,32 @@
           </div>
         </div>
 
-        <!-- Decorative focal point: a peek at the learning app (illustration, not live) -->
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-visual__card">
+        <!-- Live micro-demo: Emma's check-in card. Pick a mood and the card adapts. -->
+        <div class="hero-visual" id="hero-demo">
+          <div class="hero-visual__card" role="group" aria-labelledby="hv-title">
             <div class="hv-head">
-              <div class="hv-avatar">E</div>
-              <div><b>Good morning, Emma</b><span>9:00 AM session</span></div>
+              <div class="hv-avatar" aria-hidden="true">E</div>
+              <div><b id="hv-title">Good morning, Emma</b><span>9:00 AM session</span></div>
             </div>
-            <p class="hv-q">How are you feeling today?</p>
-            <div class="hv-moods"><span class="on">😊</span><span>😐</span><span>😢</span><span>😟</span><span>😠</span></div>
-            <div class="hv-bar"><i></i></div>
-            <div class="hv-meta"><span>Math games</span><span>Today's progress</span></div>
+            <p class="hv-q" id="hv-q">How are you feeling today?</p>
+            <div class="hv-moods" role="toolbar" aria-labelledby="hv-q" data-roving>
+              <button type="button" data-mood="happy" aria-pressed="false" aria-label="Happy">😊</button>
+              <button type="button" data-mood="okay" aria-pressed="false" aria-label="Okay" tabindex="-1">😐</button>
+              <button type="button" data-mood="sad" aria-pressed="false" aria-label="Sad" tabindex="-1">😢</button>
+              <button type="button" data-mood="anxious" aria-pressed="false" aria-label="Anxious" tabindex="-1">😟</button>
+              <button type="button" data-mood="angry" aria-pressed="false" aria-label="Angry" tabindex="-1">😠</button>
+            </div>
+            <div class="hv-bar" role="progressbar" aria-label="Emma's progress today" aria-valuemin="0" aria-valuemax="100" aria-valuenow="48"><i id="hv-bar-fill" style="width:48%"></i></div>
+            <div class="hv-meta"><span class="hv-activity" id="hv-activity">Math games</span><span>Today's progress</span></div>
           </div>
-          <div class="hv-float hv-float--badge"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Math Champion badge</div>
-          <div class="hv-float hv-float--support"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Calm break suggested</div>
+          <div class="hv-float hv-float--badge" data-tilt="1"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span>Math Champion badge</span></div>
+          <div class="hv-float hv-float--support" data-tilt="-1" data-state="ready" id="hv-status">
+            <span class="hv-dot" aria-hidden="true"></span>
+            <svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>
+            <span id="hv-status-text">Ready to learn</span>
+            <button type="button" class="hv-reset" id="hv-reset" hidden>Start 10s Reset</button>
+          </div>
+          <p class="sr-only" id="hv-live" role="status" aria-live="polite"></p>
         </div>
       </div>
     </section>
@@ -317,22 +332,33 @@
             <div class="app-bar">
               <div class="app-bar__title">
                 <h3>Today's Progress</h3>
-                <output id="progress-percentage" aria-live="polite">0%</output>
+                <output id="progress-percentage">0%</output>
               </div>
               <div class="track" id="progress-track" role="progressbar" aria-label="Today's progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                 <div class="track__fill" id="progress-bar"></div>
               </div>
               <div class="stats">
-                <span class="stat stat--badge"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><b id="badges-earned" aria-live="polite">0</b> Badges</span>
-                <span class="stat stat--streak"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg><b id="streak-count" aria-live="polite">0</b> Day Streak</span>
-                <span class="stat stat--points"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><b id="points-earned" aria-live="polite">0</b> Points</span>
+                <span class="stat stat--badge"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><b id="badges-earned">0</b> Badges</span>
+                <span class="stat stat--streak"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg><b id="streak-count">0</b> Streak</span>
+                <span class="stat stat--points"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg><b id="points-earned">0</b> Points</span>
               </div>
+              <ul class="badge-shelf" aria-label="Badges">
+                <li class="badge-item" data-badge="math-champion" data-locked="true"><span class="badge-item__icon" aria-hidden="true">🏆</span><span><b>Math Champion</b><small>Answer a Challenge question</small></span><span class="sr-only badge-state">locked</span></li>
+                <li class="badge-item" data-badge="mindful-moment" data-locked="true"><span class="badge-item__icon" aria-hidden="true">🌿</span><span><b>Mindful Moment</b><small>Finish a breathing exercise</small></span><span class="sr-only badge-state">locked</span></li>
+                <li class="badge-item" data-badge="kind-heart" data-locked="true"><span class="badge-item__icon" aria-hidden="true">💛</span><span><b>Kind Heart</b><small>Choose the kindest action</small></span><span class="sr-only badge-state">locked</span></li>
+              </ul>
             </div>
 
             <div class="app-body">
               <!-- Math -->
               <section class="app-card" aria-labelledby="math-title">
                 <h3 id="math-title"><span class="icon-tile t1"><svg class="i" aria-hidden="true"><use href="#i-calc"/></svg></span>Adaptive Learning: Math Challenge</h3>
+                <div class="tier-row">
+                  <span class="tier-label">Level</span>
+                  <ol class="tiers" id="math-tiers" aria-label="Difficulty level">
+                    <li data-tier="0">Easy</li><li data-tier="1" aria-current="step">Medium</li><li data-tier="2">Challenge</li>
+                  </ol>
+                </div>
                 <p class="prompt" id="math-question">What is 5 + 7?</p>
                 <div class="choices choices--grid" id="math-options" role="group" aria-labelledby="math-question">
                   <button type="button" class="choice math-option">12</button>
@@ -341,19 +367,39 @@
                   <button type="button" class="choice math-option">13</button>
                 </div>
                 <p class="feedback" id="math-feedback" aria-live="polite"></p>
+                <div class="adapt" id="math-adapt" hidden>
+                  <p class="adapt__title"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg>AI Adaptation</p>
+                  <p class="adapt__text" id="math-adapt-text"></p>
+                  <div class="scaffold" id="math-scaffold" role="img" aria-label=""></div>
+                  <p class="scaffold__hint" id="math-scaffold-hint"></p>
+                </div>
+                <button type="button" class="btn btn--primary btn--sm" id="math-next" hidden>Next question</button>
               </section>
 
               <!-- Mood -->
               <section class="app-card" aria-labelledby="mood-title">
                 <h3 id="mood-title"><span class="icon-tile t2"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg></span>Mental Health: How are you feeling?</h3>
-                <div class="moods" id="mood-tracker" role="group" aria-label="Select your current mood">
+                <div class="moods" id="mood-tracker" role="toolbar" aria-label="Select your current mood" data-roving>
                   <button type="button" class="mood" data-mood="Happy" aria-pressed="false" aria-label="Happy mood"><span class="emoji" aria-hidden="true">😊</span>Happy</button>
-                  <button type="button" class="mood" data-mood="Okay" aria-pressed="false" aria-label="Okay mood"><span class="emoji" aria-hidden="true">😐</span>Okay</button>
-                  <button type="button" class="mood" data-mood="Sad" aria-pressed="false" aria-label="Sad mood"><span class="emoji" aria-hidden="true">😢</span>Sad</button>
-                  <button type="button" class="mood" data-mood="Anxious" aria-pressed="false" aria-label="Anxious mood"><span class="emoji" aria-hidden="true">😟</span>Anxious</button>
-                  <button type="button" class="mood" data-mood="Angry" aria-pressed="false" aria-label="Angry mood"><span class="emoji" aria-hidden="true">😠</span>Angry</button>
+                  <button type="button" class="mood" data-mood="Okay" aria-pressed="false" aria-label="Okay mood" tabindex="-1"><span class="emoji" aria-hidden="true">😐</span>Okay</button>
+                  <button type="button" class="mood" data-mood="Sad" aria-pressed="false" aria-label="Sad mood" tabindex="-1"><span class="emoji" aria-hidden="true">😢</span>Sad</button>
+                  <button type="button" class="mood" data-mood="Anxious" aria-pressed="false" aria-label="Anxious mood" tabindex="-1"><span class="emoji" aria-hidden="true">😟</span>Anxious</button>
+                  <button type="button" class="mood" data-mood="Angry" aria-pressed="false" aria-label="Angry mood" tabindex="-1"><span class="emoji" aria-hidden="true">😠</span>Angry</button>
                 </div>
                 <p class="feedback" id="mood-feedback" aria-live="polite"></p>
+                <div class="breathe" id="breathing" hidden>
+                  <h4 class="breathe__title" id="breathe-title">Let's breathe together</h4>
+                  <div class="breathe__stage" aria-hidden="true">
+                    <div class="breathe__circle" id="breathe-circle"><span id="breathe-count"></span></div>
+                  </div>
+                  <p class="breathe__cue" id="breathe-cue" aria-live="polite" aria-atomic="true">Press Start when you're ready.</p>
+                  <p class="breathe__round" id="breathe-round">3 slow breaths, about 36 seconds</p>
+                  <div class="breathe__actions">
+                    <button type="button" class="btn btn--primary btn--sm" id="breathe-start">Start</button>
+                    <button type="button" class="btn btn--ghost btn--sm" id="breathe-done" hidden>I feel calmer</button>
+                    <button type="button" class="btn btn--ghost btn--sm" id="breathe-skip">Skip for now</button>
+                  </div>
+                </div>
               </section>
 
               <!-- Social -->
@@ -400,7 +446,17 @@
                     </div>
                   </div>
                 </div>
-                <p class="setting-preview" id="settings-preview">These settings change the whole page, live. Try them and watch the text respond.</p>
+                <div class="setting">
+                  <div class="setting__row">
+                    <div><span class="lbl" id="tts-label">Read page aloud</span><small id="tts-status">Uses your browser's built-in voice</small></div>
+                    <div class="setting__ctrl tts-ctrl">
+                      <button type="button" class="btn btn--primary btn--sm" id="tts-play" aria-describedby="tts-status"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span></button>
+                      <button type="button" class="btn btn--ghost btn--sm" id="tts-stop" disabled><svg class="i" aria-hidden="true"><use href="#i-stop"/></svg><span>Stop</span></button>
+                    </div>
+                  </div>
+                </div>
+                <p class="setting-preview" id="settings-preview">These settings change the whole page, live, and are remembered on your next visit.</p>
+                <button type="button" class="btn btn--ghost btn--sm reset-btn" id="prefs-reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Reset defaults</button>
               </section>
             </div>
           </div>
@@ -558,6 +614,12 @@
   <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="js/translations.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/a11y.js"></script>
 </body>
 </html>
